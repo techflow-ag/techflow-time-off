@@ -112,7 +112,7 @@ export default function AdminDashboard() {
     if (error) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } else {
-      // Notify the employee (fire-and-forget)
+      // Notify the employee
       if (request?.profiles) {
         supabase.functions.invoke('notify-leave-decision', {
           body: {
@@ -126,7 +126,11 @@ export default function AdminDashboard() {
             leaveType: request.type,
             adminComment: comments[requestId] || null,
           },
-        }).catch(console.error);
+        }).then(({ data, error }) => {
+          console.log('notify-leave-decision response:', { data, error });
+        }).catch((err) => console.error('notify-leave-decision failed:', err));
+      } else {
+        console.warn('No profile found for request, skipping notification');
       }
 
       toast({

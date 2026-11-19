@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.97.0";
 import { Resend } from "npm:resend@4.0.0";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://techflow-time-off.vercel.app",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
@@ -13,32 +13,17 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    // Use frontend project keys (functions run on a different Supabase project)
+    const supabaseUrl = Deno.env.get("FRONTEND_SUPABASE_URL") ?? Deno.env.get("SUPABASE_URL")!;
+    const serviceRoleKey = Deno.env.get("FRONTEND_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
 
-    const callerClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(
-      authHeader.replace("Bearer ", "")
-    );
-    if (claimsError || !claimsData?.claims) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    console.log("notify-leave-decision called");
+    console.log("RESEND_API_KEY present:", !!resendApiKey);
 
     const { employeeId, employeeName, employeeEmail, status, startDate, endDate, numberOfDays, leaveType, adminComment } = await req.json();
+
+    console.log("Payload:", JSON.stringify({ employeeId, employeeName, employeeEmail, status, leaveType }));
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
@@ -47,20 +32,30 @@ Deno.serve(async (req) => {
     const message = `Your ${leaveType.replace("_", " ")} request (${startDate} → ${endDate}, ${numberOfDays} days) has been ${status}.${adminComment ? ` Comment: ${adminComment}` : ""}`;
 
     // In-app notification
-    await adminClient.from("notifications").insert({
+    const { error: notifError } = await adminClient.from("notifications").insert({
       user_id: employeeId,
       title,
       message,
       link: "/my-leave",
     });
+    console.log("Notification insert error:", notifError);
+
+    // Resolve employee email — fallback to auth.users if profile email is empty
+    let resolvedEmail = employeeEmail;
+    if (!resolvedEmail && employeeId) {
+      const { data: authUser } = await adminClient.auth.admin.getUserById(employeeId);
+      resolvedEmail = authUser?.user?.email || null;
+      console.log("Resolved email from auth:", resolvedEmail);
+    }
 
     // Email notification
-    if (resendApiKey && employeeEmail) {
+    if (resendApiKey && resolvedEmail) {
+      console.log("Sending email to:", resolvedEmail);
       const resend = new Resend(resendApiKey);
       try {
-        await resend.emails.send({
-          from: "Techflow Leave Manager <onboarding@resend.dev>",
-          to: [employeeEmail],
+        const emailResult = await resend.emails.send({
+          from: "Techflow Leave Manager <noreply@techflow-agency.com>",
+          to: [resolvedEmail],
           subject: `Leave Request ${isApproved ? "Approved" : "Rejected"}`,
           html: `
             <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -77,14 +72,17 @@ Deno.serve(async (req) => {
                   <tr><td style="padding: 8px 0; color: #6b7280;">Days</td><td style="padding: 8px 0; color: #111827; font-weight: 500;">${numberOfDays}</td></tr>
                   ${adminComment ? `<tr><td style="padding: 8px 0; color: #6b7280;">Comment</td><td style="padding: 8px 0; color: #111827;">${adminComment}</td></tr>` : ""}
                 </table>
-                <a href="https://techflow-time-off.lovable.app/my-leave" style="display: inline-block; background: #6366f1; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 500; margin-top: 8px;">View My Leave</a>
+                <a href="https://techflow-time-off.vercel.app/my-leave" style="display: inline-block; background: #6366f1; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 500; margin-top: 8px;">View My Leave</a>
               </div>
             </div>
           `,
         });
+        console.log("Resend result:", JSON.stringify(emailResult));
       } catch (emailErr) {
         console.error(`Failed to email ${employeeEmail}:`, emailErr);
       }
+    } else {
+      console.log("Skipping email - resendApiKey:", !!resendApiKey, "resolvedEmail:", resolvedEmail);
     }
 
     return new Response(JSON.stringify({ success: true }), {

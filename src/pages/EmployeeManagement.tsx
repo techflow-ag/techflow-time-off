@@ -113,7 +113,9 @@ export default function EmployeeManagement() {
     } else {
       toast({
         title: language === 'fr' ? 'Employé ajouté' : 'Employee added',
-        description: language === 'fr' ? 'Invitation envoyée par email' : 'Invitation email sent',
+        description: language === 'fr'
+          ? 'Les identifiants de connexion ont été envoyés par email'
+          : 'Login credentials have been sent by email',
       });
       setDialogOpen(false);
       setForm({ firstName: '', lastName: '', email: '', hireDate: '', initialBalance: '0' });

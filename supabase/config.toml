@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.notify-leave-decision]
 verify_jwt = false
+
+[functions.os-set-password]
+verify_jwt = false

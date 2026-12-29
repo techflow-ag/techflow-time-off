@@ -129,7 +129,7 @@ export default function LeaveHistory() {
                   {r.admin_comment && (
                     <p className="rounded-md bg-muted/60 px-2 py-1.5 text-xs text-muted-foreground break-words">{r.admin_comment}</p>
                   )}
-                  <div className="flex min-h-11 items-center justify-between gap-3">
+                  <div className={`flex items-center justify-between gap-3 ${!isAdmin && r.status === 'pending' ? 'min-h-11' : ''}`}>
                     <p className="text-xs text-muted-foreground">
                       {t('requestDate')} : {formatDate(r.created_at, language)}
                     </p>

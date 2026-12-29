@@ -334,13 +334,23 @@ export default function EmployeeManagement() {
                 : 'The departure date freezes leave counters. Required before deactivation.'}
             </p>
             </div>
-            <div className="space-y-2">
-              <Label>{t('paidLeave')} — {t('monthlyAccrual')} ({t('daysPerMonth')})</Label>
-              <Input type="number" step="0.01" min="0" value={editForm.monthlyAccrual} onChange={(e) => setEditForm((f) => ({ ...f, monthlyAccrual: e.target.value }))} />
+            {/* Phones: the two monthly accruals side by side under one heading */}
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:block sm:space-y-4">
+            <p className="col-span-2 text-sm font-medium sm:hidden">{t('monthlyAccrual')} ({t('daysPerMonth')})</p>
+            <div className="min-w-0 space-y-2">
+              <Label>
+                <span className="sm:hidden">{t('paidLeave')}</span>
+                <span className="hidden sm:inline">{t('paidLeave')} — {t('monthlyAccrual')} ({t('daysPerMonth')})</span>
+              </Label>
+              <Input type="number" inputMode="decimal" step="0.01" min="0" value={editForm.monthlyAccrual} onChange={(e) => setEditForm((f) => ({ ...f, monthlyAccrual: e.target.value }))} />
             </div>
-            <div className="space-y-2">
-              <Label>{t('publicHoliday')} — {t('monthlyAccrual')} ({t('daysPerMonth')})</Label>
-              <Input type="number" step="0.01" min="0" value={editForm.monthlyHolidayAccrual} onChange={(e) => setEditForm((f) => ({ ...f, monthlyHolidayAccrual: e.target.value }))} />
+            <div className="min-w-0 space-y-2">
+              <Label>
+                <span className="sm:hidden">{t('publicHoliday')}</span>
+                <span className="hidden sm:inline">{t('publicHoliday')} — {t('monthlyAccrual')} ({t('daysPerMonth')})</span>
+              </Label>
+              <Input type="number" inputMode="decimal" step="0.01" min="0" value={editForm.monthlyHolidayAccrual} onChange={(e) => setEditForm((f) => ({ ...f, monthlyHolidayAccrual: e.target.value }))} />
+            </div>
             </div>
             <Button
               type="button"

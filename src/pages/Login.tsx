@@ -166,7 +166,7 @@ export default function Login() {
                       setResetEmail(email);
                       setIsForgotPassword(true);
                     }}
-                    className="text-xs text-muted-foreground hover:text-primary transition-colors max-sm:-my-3 max-sm:py-3"
+                    className="text-xs text-muted-foreground hover:text-primary transition-colors max-sm:-my-3.5 max-sm:py-3.5"
                   >
                     {t('forgotPassword')}
                   </button>

@@ -73,7 +73,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <div className="flex h-16 items-center justify-between px-6 border-b border-border">
           <img src={techflowLogo} alt="TechFlow" className="h-8 w-auto" />
           <button
-            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-md lg:hidden"
+            className="-mr-2 flex h-11 w-11 items-center justify-center rounded-md lg:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-label={language === 'fr' ? 'Fermer le menu' : 'Close menu'}
           >
@@ -108,7 +108,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
           {/* Language toggle */}
           <button
             onClick={() => setLanguage(language === 'en' ? 'fr' : 'en')}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground lg:py-2.5 hover:bg-muted hover:text-foreground transition-colors"
           >
             <Globe className="h-5 w-5" />
             {language === 'en' ? 'Français' : 'English'}
@@ -132,7 +132,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
           <Button
             variant="ghost"
-            className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive"
+            className="h-11 w-full justify-start gap-3 text-muted-foreground hover:text-destructive lg:h-10"
             onClick={signOut}
           >
             <LogOut className="h-5 w-5" />
@@ -148,7 +148,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card px-2 lg:hidden">
           <div className="flex items-center gap-2">
             <button
-              className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-muted"
+              className="flex h-11 w-11 items-center justify-center rounded-md hover:bg-muted"
               onClick={() => setSidebarOpen(true)}
               aria-label={language === 'fr' ? 'Ouvrir le menu' : 'Open menu'}
               aria-expanded={sidebarOpen}

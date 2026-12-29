@@ -76,7 +76,7 @@ export default function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative h-10 w-10" aria-label="Notifications">
+        <Button variant="ghost" size="icon" className="relative h-11 w-11 lg:h-10 lg:w-10" aria-label="Notifications">
           <Bell className="h-7 w-7 text-foreground" />
           {unreadCount > 0 && (
             <span className="absolute -top-0.5 -right-0.5 flex h-5.5 w-5.5 min-w-[1.375rem] items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white shadow-md ring-2 ring-background">
@@ -93,7 +93,7 @@ export default function NotificationBell() {
           {unreadCount > 0 && (
             <button
               onClick={markAllRead}
-              className="-my-2 py-2 text-xs text-primary hover:underline"
+              className="-my-3 py-3 pl-2 text-xs text-primary hover:underline lg:-my-2 lg:py-2 lg:pl-0"
             >
               {language === 'fr' ? 'Tout marquer comme lu' : 'Mark all read'}
             </button>

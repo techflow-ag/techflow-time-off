@@ -459,7 +459,7 @@ export default function EmployeeManagement() {
           return (
             <Card key={p.id} className={`shadow-sm ${p.is_active ? '' : 'opacity-80'}`}>
               <CardContent className="space-y-3 p-4">
-                <button type="button" className="flex w-full min-w-0 items-center gap-3 text-left" onClick={() => openDetail(p)}>
+                <button type="button" className="flex min-h-11 w-full min-w-0 items-center gap-3 text-left" onClick={() => openDetail(p)}>
                   <Avatar className="h-9 w-9 shrink-0">
                     <AvatarImage src={p.avatar_url || undefined} />
                     <AvatarFallback className="text-xs">

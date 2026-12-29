@@ -93,7 +93,7 @@ export default function NotificationBell() {
           {unreadCount > 0 && (
             <button
               onClick={markAllRead}
-              className="-my-3 py-3 pl-2 text-xs text-primary hover:underline lg:-my-2 lg:py-2 lg:pl-0"
+              className="-my-3 min-h-11 py-3 pl-2 text-xs text-primary hover:underline lg:-my-2 lg:py-2 lg:pl-0"
             >
               {language === 'fr' ? 'Tout marquer comme lu' : 'Mark all read'}
             </button>

@@ -255,7 +255,7 @@ export default function TeamCalendarPage() {
         <CardHeader className="pb-3">
           <button
             type="button"
-            className="flex w-full items-center justify-between text-left md:pointer-events-none"
+            className="-my-2 flex w-full items-center justify-between py-2 text-left md:pointer-events-none md:my-0 md:py-0"
             onClick={() => setFilterOpen((o) => !o)}
             aria-expanded={filterOpen}
           >

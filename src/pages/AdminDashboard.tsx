@@ -196,20 +196,20 @@ export default function AdminDashboard() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Stats: three compact tiles on one row on phones, cards from sm up */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:grid-cols-3">
+      {/* Stats: two columns on phones (the third tile spans the row), three from sm up */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         {[
           { label: t('totalEmployees'), value: profiles.length, Icon: Users, color: 'text-primary' },
           { label: t('pendingRequests'), value: pendingRequests.length, Icon: Clock, color: 'text-warning' },
           { label: t('onLeaveToday'), value: onLeaveToday, Icon: CalendarDays, color: 'text-success' },
-        ].map(({ label, value, Icon, color }) => (
-          <Card key={label} className="min-w-0 shadow-sm">
-            <CardHeader className="flex flex-col-reverse items-start gap-1 space-y-0 p-3 pb-1 sm:flex-row sm:items-center sm:justify-between sm:space-y-1.5 sm:p-6 sm:pb-2">
-              <CardTitle className="text-xs font-medium leading-tight text-muted-foreground sm:text-sm">{label}</CardTitle>
-              <Icon className={`h-4 w-4 shrink-0 sm:h-5 sm:w-5 ${color}`} />
+        ].map(({ label, value, Icon, color }, i) => (
+          <Card key={label} className={`min-w-0 shadow-sm ${i === 2 ? 'col-span-2 sm:col-span-1' : ''}`}>
+            <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 pb-1 sm:items-center sm:gap-0 sm:space-y-1.5 sm:p-6 sm:pb-2">
+              <CardTitle className="text-sm font-medium leading-tight text-muted-foreground">{label}</CardTitle>
+              <Icon className={`h-5 w-5 shrink-0 ${color}`} />
             </CardHeader>
-            <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
-              <div className="text-2xl font-bold text-foreground sm:text-3xl">{value}</div>
+            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+              <div className="text-3xl font-bold text-foreground">{value}</div>
             </CardContent>
           </Card>
         ))}
@@ -261,7 +261,7 @@ export default function AdminDashboard() {
                       <Button
                         variant="success"
                         size="sm"
-                        className="h-10 flex-1 sm:h-9 sm:flex-none"
+                        className="h-11 flex-1 sm:h-9 sm:flex-none"
                         disabled={processing === r.id}
                         onClick={() => handleDecision(r.id, 'approved')}
                       >
@@ -270,7 +270,7 @@ export default function AdminDashboard() {
                       <Button
                         variant="destructive"
                         size="sm"
-                        className="h-10 flex-1 sm:h-9 sm:flex-none"
+                        className="h-11 flex-1 sm:h-9 sm:flex-none"
                         disabled={processing === r.id}
                         onClick={() => handleDecision(r.id, 'rejected')}
                       >
@@ -282,7 +282,6 @@ export default function AdminDashboard() {
                     placeholder={t('commentPlaceholder')}
                     value={comments[r.id] || ''}
                     onChange={(e) => setComments((prev) => ({ ...prev, [r.id]: e.target.value }))}
-                    className="text-sm"
                     rows={2}
                   />
                 </div>
@@ -298,7 +297,7 @@ export default function AdminDashboard() {
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <CardTitle>{t('leaveHistory')}</CardTitle>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-36 sm:w-40">
+              <SelectTrigger className="w-40">
                 <SelectValue placeholder={t('filterByStatus')} />
               </SelectTrigger>
               <SelectContent>
@@ -328,7 +327,7 @@ export default function AdminDashboard() {
                           {r.profiles?.first_name?.[0]}{r.profiles?.last_name?.[0]}
                         </AvatarFallback>
                       </Avatar>
-                      <p className="min-w-0 truncate font-medium text-foreground">
+                      <p className="min-w-0 break-words font-medium leading-snug text-foreground">
                         {r.profiles?.first_name} {r.profiles?.last_name}
                       </p>
                     </div>
@@ -336,26 +335,32 @@ export default function AdminDashboard() {
                       {statusLabel(r.status)}
                     </Badge>
                   </div>
-                  <p className="text-sm text-foreground">
-                    {formatDate(r.start_date, language)} → {formatDate(r.end_date, language)}
-                    <span className="text-muted-foreground"> · {r.number_of_days} {t('days')} · {leaveTypeLabel(r.type, t)}</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {t('requestDate')} : {formatDate(r.created_at, language)}
-                  </p>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {formatDate(r.start_date, language)} → {formatDate(r.end_date, language)}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {r.number_of_days} {t('days')} · {leaveTypeLabel(r.type, t)}
+                    </p>
+                  </div>
                   {r.admin_comment && (
                     <p className="rounded-md bg-muted/60 px-2 py-1.5 text-xs text-muted-foreground break-words">{r.admin_comment}</p>
                   )}
-                  {r.status === 'approved' && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-10 w-full text-muted-foreground border-muted-foreground/30 hover:bg-muted"
-                      onClick={() => setCancelTarget(r)}
-                    >
-                      {t('cancel')}
-                    </Button>
-                  )}
+                  <div className="flex min-h-11 items-center justify-between gap-3">
+                    <p className="text-xs text-muted-foreground">
+                      {t('requestDate')} : {formatDate(r.created_at, language)}
+                    </p>
+                    {r.status === 'approved' && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-11 shrink-0 px-4 text-muted-foreground border-muted-foreground/30 hover:bg-muted"
+                        onClick={() => setCancelTarget(r)}
+                      >
+                        {t('cancel')}
+                      </Button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

@@ -175,7 +175,7 @@ export default function Profile() {
           <div className="flex items-center justify-between gap-2">
             <CardTitle>{language === 'fr' ? 'Informations personnelles' : 'Personal Information'}</CardTitle>
             {!editing && (
-              <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+              <Button variant="outline" size="sm" className="h-11 shrink-0 px-4 sm:h-9 sm:px-3" onClick={() => setEditing(true)}>
                 {language === 'fr' ? 'Modifier' : 'Edit'}
               </Button>
             )}
@@ -220,12 +220,12 @@ export default function Profile() {
 
           {editing ? (
             <>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="min-w-0 space-y-2">
                   <Label>{t('firstName')}</Label>
                   <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} />
                 </div>
-                <div className="space-y-2">
+                <div className="min-w-0 space-y-2">
                   <Label>{t('lastName')}</Label>
                   <Input value={lastName} onChange={(e) => setLastName(e.target.value)} />
                 </div>
@@ -235,25 +235,25 @@ export default function Profile() {
                 <Input type="email" value={emailField} onChange={(e) => setEmailField(e.target.value)} />
               </div>
               <div className="flex gap-2">
-                <Button onClick={handleSave} disabled={saving}>
+                <Button className="h-11 flex-1 sm:h-10 sm:flex-none" onClick={handleSave} disabled={saving}>
                   {saving ? '...' : t('save')}
                 </Button>
-                <Button variant="outline" onClick={() => { setEditing(false); setEmailField(profile.email); }}>
+                <Button variant="outline" className="h-11 flex-1 sm:h-10 sm:flex-none" onClick={() => { setEditing(false); setEmailField(profile.email); }}>
                   {t('cancel')}
                 </Button>
               </div>
             </>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-4">
+              <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{t('firstName')}</p>
-                <p className="font-medium text-foreground">{profile.first_name || '—'}</p>
+                <p className="font-medium text-foreground break-words">{profile.first_name || '—'}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{t('lastName')}</p>
-                <p className="font-medium text-foreground">{profile.last_name || '—'}</p>
+                <p className="font-medium text-foreground break-words">{profile.last_name || '—'}</p>
               </div>
-              <div>
+              <div className="col-span-2 min-w-0 sm:col-span-1">
                 <p className="text-sm text-muted-foreground">{t('email')}</p>
                 <p className="font-medium text-foreground break-all">{profile.email}</p>
               </div>
@@ -306,7 +306,7 @@ export default function Profile() {
               <Label>{language === 'fr' ? 'Confirmer le mot de passe' : 'Confirm Password'}</Label>
               <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} />
             </div>
-            <Button type="submit" className="w-full sm:w-auto" disabled={changingPassword}>
+            <Button type="submit" className="h-11 w-full sm:h-10 sm:w-auto" disabled={changingPassword}>
               {changingPassword ? '...' : (language === 'fr' ? 'Mettre à jour' : 'Update Password')}
             </Button>
           </form>

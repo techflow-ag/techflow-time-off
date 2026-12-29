@@ -4,7 +4,9 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { CalendarDays, Clock, TrendingUp, Landmark, Briefcase } from 'lucide-react';
+import { CalendarDays, CalendarPlus, Clock, TrendingUp, Landmark, Briefcase } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/utils';
 import { computeLeaveBalance, computeHolidayBalance } from '@/lib/leaveBalance';
 import type { Tables } from '@/integrations/supabase/types';
@@ -53,8 +55,16 @@ export default function EmployeeDashboard() {
         </p>
       </div>
 
+      {/* Phones: the main action within thumb reach (desktop keeps it in the sidebar) */}
+      <Button asChild className="h-12 w-full gap-2 text-base sm:hidden">
+        <Link to="/new-request">
+          <CalendarPlus className="h-5 w-5" />
+          {t('newRequest')}
+        </Link>
+      </Button>
+
       {/* Stats cards */}
-      <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {/* Paid leave balance */}
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-start justify-between gap-2 p-3 pb-1 sm:items-center sm:p-6 sm:pb-2">

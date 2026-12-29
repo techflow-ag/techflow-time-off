@@ -266,7 +266,7 @@ export default function EmployeeManagement() {
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button>
+            <Button className="h-11 w-full sm:h-10 sm:w-auto">
               <UserPlus className="mr-2 h-4 w-4" />
               {t('addEmployee')}
             </Button>
@@ -276,12 +276,12 @@ export default function EmployeeManagement() {
               <DialogTitle>{t('addEmployee')}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleInvite} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="min-w-0 space-y-2">
                   <Label>{t('firstName')}</Label>
                   <Input value={form.firstName} onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))} required />
                 </div>
-                <div className="space-y-2">
+                <div className="min-w-0 space-y-2">
                   <Label>{t('lastName')}</Label>
                   <Input value={form.lastName} onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))} required />
                 </div>
@@ -294,7 +294,7 @@ export default function EmployeeManagement() {
                 <Label>{t('hireDate')}</Label>
                 <Input type="date" value={form.hireDate} onChange={(e) => setForm((f) => ({ ...f, hireDate: e.target.value }))} />
               </div>
-              <Button type="submit" className="w-full" disabled={inviting}>
+              <Button type="submit" className="h-11 w-full sm:h-10" disabled={inviting}>
                 {inviting ? '...' : t('sendInvite')}
               </Button>
             </form>
@@ -313,18 +313,26 @@ export default function EmployeeManagement() {
               <Label>{t('email')}</Label>
               <Input type="email" value={editForm.email} onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))} required />
             </div>
-            <div className="space-y-2">
+            {/* Phones: the two dates side by side; desktop keeps one field per row */}
+            <div className="grid grid-cols-2 gap-3 sm:block sm:space-y-4">
+            <div className="min-w-0 space-y-2">
               <Label>{t('hireDate')}</Label>
               <Input type="date" value={editForm.hireDate} onChange={(e) => setEditForm((f) => ({ ...f, hireDate: e.target.value }))} />
             </div>
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <Label>{language === 'fr' ? 'Date de départ' : 'Departure Date'}</Label>
               <Input type="date" value={editForm.departureDate} min={editForm.hireDate || undefined} onChange={(e) => setEditForm((f) => ({ ...f, departureDate: e.target.value }))} />
-              <p className="text-xs text-muted-foreground">
+              <p className="hidden text-xs text-muted-foreground sm:block">
                 {language === 'fr'
                   ? 'Fige les compteurs de congés à cette date. Obligatoire avant désactivation.'
                   : 'Freezes leave counters at this date. Required before deactivation.'}
               </p>
+            </div>
+            <p className="col-span-2 -mt-1 text-xs text-muted-foreground sm:hidden">
+              {language === 'fr'
+                ? 'La date de départ fige les compteurs de congés. Obligatoire avant désactivation.'
+                : 'The departure date freezes leave counters. Required before deactivation.'}
+            </p>
             </div>
             <div className="space-y-2">
               <Label>{t('paidLeave')} — {t('monthlyAccrual')} ({t('daysPerMonth')})</Label>
@@ -337,7 +345,7 @@ export default function EmployeeManagement() {
             <Button
               type="button"
               variant="outline"
-              className="w-full text-muted-foreground"
+              className="h-11 w-full text-muted-foreground sm:h-10"
               onClick={handleResetPassword}
               disabled={resettingPassword}
             >
@@ -345,8 +353,8 @@ export default function EmployeeManagement() {
               {resettingPassword ? '...' : (language === 'fr' ? 'Réinitialiser le mot de passe' : 'Reset Password')}
             </Button>
             <div className="flex gap-2">
-              <Button type="button" variant="outline" className="flex-1" onClick={() => setEditDialogOpen(false)}>{t('cancel')}</Button>
-              <Button type="submit" className="flex-1" disabled={saving}>{saving ? '...' : t('save')}</Button>
+              <Button type="button" variant="outline" className="h-11 flex-1 sm:h-10" onClick={() => setEditDialogOpen(false)}>{t('cancel')}</Button>
+              <Button type="submit" className="h-11 flex-1 sm:h-10" disabled={saving}>{saving ? '...' : t('save')}</Button>
             </div>
           </form>
         </DialogContent>
@@ -369,6 +377,8 @@ export default function EmployeeManagement() {
               type="button"
               size="sm"
               variant="outline"
+              className="h-11 w-11 shrink-0 p-0 sm:h-9 sm:w-auto sm:px-3"
+              aria-label={language === 'fr' ? 'Copier' : 'Copy'}
               onClick={() => {
                 if (tempPassword) {
                   navigator.clipboard.writeText(tempPassword);
@@ -407,8 +417,8 @@ export default function EmployeeManagement() {
               />
             </div>
             <div className="flex gap-2">
-              <Button type="button" variant="outline" className="flex-1" onClick={() => setDeactivateTarget(null)}>{t('cancel')}</Button>
-              <Button type="submit" variant="destructive" className="flex-1" disabled={deactivating || !deactivateDate}>
+              <Button type="button" variant="outline" className="h-11 flex-1 sm:h-10" onClick={() => setDeactivateTarget(null)}>{t('cancel')}</Button>
+              <Button type="submit" variant="destructive" className="h-11 flex-1 sm:h-10" disabled={deactivating || !deactivateDate}>
                 {deactivating ? '...' : (language === 'fr' ? 'Désactiver' : 'Deactivate')}
               </Button>
             </div>
@@ -458,7 +468,7 @@ export default function EmployeeManagement() {
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-foreground break-words">{p.first_name} {p.last_name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{p.email}</p>
+                    <p className="break-all text-xs text-muted-foreground">{p.email}</p>
                   </div>
                   <Badge className="shrink-0" variant={p.is_active ? 'success' : 'secondary'}>
                     {p.is_active ? t('active') : t('inactive')}
@@ -488,18 +498,18 @@ export default function EmployeeManagement() {
                   )}
                 </p>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="h-10 flex-1" onClick={() => openEdit(p)}>
+                  <Button variant="outline" size="sm" className="h-11 flex-1" onClick={() => openEdit(p)}>
                     <Pencil className="mr-1.5 h-4 w-4" />
                     {language === 'fr' ? 'Modifier' : 'Edit'}
                   </Button>
-                  <Button variant="outline" size="sm" className="h-10 flex-1" onClick={() => toggleActive(p)}>
+                  <Button variant="outline" size="sm" className="h-11 flex-1" onClick={() => toggleActive(p)}>
                     {p.is_active ? t('deactivate') : t('activate')}
                   </Button>
                   {!p.is_active && (
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-10 w-10 shrink-0 p-0 text-destructive hover:text-destructive"
+                      className="h-11 w-11 shrink-0 p-0 text-destructive hover:text-destructive"
                       onClick={() => setDeleteTarget(p)}
                       aria-label={language === 'fr' ? 'Supprimer' : 'Delete'}
                     >

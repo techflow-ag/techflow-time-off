@@ -102,7 +102,7 @@ export default function Login() {
                     required
                   />
                 </div>
-                <Button type="submit" className="w-full" disabled={loading}>
+                <Button type="submit" className="h-11 w-full sm:h-10" disabled={loading}>
                   {loading ? '...' : t('sendResetLink')}
                 </Button>
                 <button
@@ -179,7 +179,7 @@ export default function Login() {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button type="submit" className="h-11 w-full sm:h-10" disabled={loading}>
                 {loading ? '...' : isSignUp ? 'Sign Up' : t('login')}
               </Button>
               <button

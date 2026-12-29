@@ -276,7 +276,7 @@ export default function EmployeeManagement() {
               <DialogTitle>{t('addEmployee')}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleInvite} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label>{t('firstName')}</Label>
                   <Input value={form.firstName} onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))} required />
@@ -364,7 +364,7 @@ export default function EmployeeManagement() {
               : 'Here is the temporary password. Send it to the employee and ask them to change it after first login.'}
           </p>
           <div className="flex items-center gap-2 mt-2">
-            <code className="flex-1 rounded bg-muted px-3 py-2 font-mono text-sm select-all">{tempPassword}</code>
+            <code className="min-w-0 flex-1 break-all rounded bg-muted px-3 py-2 font-mono text-sm select-all">{tempPassword}</code>
             <Button
               type="button"
               size="sm"
@@ -436,7 +436,84 @@ export default function EmployeeManagement() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Card className="shadow-sm">
+      {/* Phones: one card per employee instead of an 8-column table */}
+      <div className="space-y-3 md:hidden">
+        {profiles.map((p) => {
+          const paidTaken = approvedPaidMap[p.id] || 0;
+          const holidayTaken = approvedHolidayMap[p.id] || 0;
+          const paidBalance = computeLeaveBalance(p, paidTaken);
+          const holidayBal = computeHolidayBalance(p, holidayTaken);
+          const paidAccrued = computeAccruedPaid(p);
+          const holidayAccrued = computeAccruedHoliday(p);
+          const totalTaken = totalLeaveTaken[p.id] || 0;
+          return (
+            <Card key={p.id} className={`shadow-sm ${p.is_active ? '' : 'opacity-80'}`}>
+              <CardContent className="space-y-3 p-4">
+                <button type="button" className="flex w-full min-w-0 items-center gap-3 text-left" onClick={() => openDetail(p)}>
+                  <Avatar className="h-9 w-9 shrink-0">
+                    <AvatarImage src={p.avatar_url || undefined} />
+                    <AvatarFallback className="text-xs">
+                      {p.first_name?.[0]}{p.last_name?.[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-foreground break-words">{p.first_name} {p.last_name}</p>
+                    <p className="truncate text-xs text-muted-foreground">{p.email}</p>
+                  </div>
+                  <Badge className="shrink-0" variant={p.is_active ? 'success' : 'secondary'}>
+                    {p.is_active ? t('active') : t('inactive')}
+                  </Badge>
+                </button>
+                <div className="grid grid-cols-3 gap-2 rounded-md bg-muted/50 p-2 text-center">
+                  <div className="min-w-0">
+                    <p className="text-[11px] leading-tight text-muted-foreground">{t('paidLeave')}</p>
+                    <p className={`font-semibold ${paidBalance < 0 ? 'text-destructive' : 'text-foreground'}`}>{paidBalance.toFixed(2)}</p>
+                    <p className="text-[11px] text-muted-foreground">{paidTaken.toFixed(1)} / {paidAccrued.toFixed(1)}</p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] leading-tight text-muted-foreground">{t('publicHoliday')}</p>
+                    <p className={`font-semibold ${holidayBal < 0 ? 'text-destructive' : 'text-foreground'}`}>{holidayBal.toFixed(2)}</p>
+                    <p className="text-[11px] text-muted-foreground">{holidayTaken.toFixed(1)} / {holidayAccrued.toFixed(1)}</p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] leading-tight text-muted-foreground">{language === 'fr' ? 'Total pris' : 'Total taken'}</p>
+                    <p className="font-semibold text-foreground">{totalTaken.toFixed(1)}</p>
+                    <p className="text-[11px] text-muted-foreground">/ {(paidAccrued + holidayAccrued).toFixed(1)}</p>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {t('hireDate')} : {p.hire_date ? formatDate(p.hire_date, language) : '—'}
+                  {p.departure_date && (
+                    <span className="text-destructive/80"> → {formatDate(p.departure_date, language)}</span>
+                  )}
+                </p>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" className="h-10 flex-1" onClick={() => openEdit(p)}>
+                    <Pencil className="mr-1.5 h-4 w-4" />
+                    {language === 'fr' ? 'Modifier' : 'Edit'}
+                  </Button>
+                  <Button variant="outline" size="sm" className="h-10 flex-1" onClick={() => toggleActive(p)}>
+                    {p.is_active ? t('deactivate') : t('activate')}
+                  </Button>
+                  {!p.is_active && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-10 w-10 shrink-0 p-0 text-destructive hover:text-destructive"
+                      onClick={() => setDeleteTarget(p)}
+                      aria-label={language === 'fr' ? 'Supprimer' : 'Delete'}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      <Card className="hidden shadow-sm md:block">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -536,7 +613,7 @@ export default function EmployeeManagement() {
 
       {/* Employee Leave Detail Dialog */}
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl sm:max-h-[80vh]">
           <DialogHeader>
             <DialogTitle>
               {detailProfile ? `${detailProfile.first_name} ${detailProfile.last_name}` : ''} — {language === 'fr' ? 'Congés approuvés' : 'Approved Leaves'}
@@ -559,7 +636,7 @@ export default function EmployeeManagement() {
                   {detailLeaves.map((l) => (
                     <TableRow key={l.id}>
                       <TableCell>
-                        <Badge variant="outline">{t(l.type as any)}</Badge>
+                        <Badge variant="outline">{t(l.type === 'paid_leave' ? 'paidLeave' : l.type === 'public_holiday' ? 'publicHoliday' : l.type === 'sick_leave' ? 'sickLeave' : l.type === 'unpaid_leave' ? 'unpaidLeave' : 'other')}</Badge>
                       </TableCell>
                       <TableCell>{formatDate(l.start_date, language)}</TableCell>
                       <TableCell>{formatDate(l.end_date, language)}</TableCell>

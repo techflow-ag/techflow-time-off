@@ -41,7 +41,7 @@ export default function EmployeeDashboard() {
   const holidayBalance = profile ? computeHolidayBalance(profile, approvedHolidayDays) : 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-foreground">
           {t('dashboard')}
@@ -54,20 +54,20 @@ export default function EmployeeDashboard() {
       </div>
 
       {/* Stats cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
         {/* Paid leave balance */}
         <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+          <CardHeader className="flex flex-row items-start justify-between gap-2 p-3 pb-1 sm:items-center sm:p-6 sm:pb-2">
+            <CardTitle className="text-xs font-medium leading-tight text-muted-foreground sm:text-sm">
               {t('paidLeave')}
             </CardTitle>
-            <TrendingUp className="h-5 w-5 text-success" />
+            <TrendingUp className="h-4 w-4 shrink-0 sm:h-5 sm:w-5 text-success" />
           </CardHeader>
-          <CardContent>
-            <div className={`text-3xl font-bold ${paidBalance < 0 ? 'text-destructive' : 'text-foreground'}`}>{paidBalance.toFixed(2)}</div>
-            <p className="text-sm text-muted-foreground">{t('daysRemaining')}</p>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className={`text-2xl sm:text-3xl font-bold ${paidBalance < 0 ? 'text-destructive' : 'text-foreground'}`}>{paidBalance.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground sm:text-sm">{t('daysRemaining')}</p>
             {profile?.monthly_accrual && (
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground sm:mt-2">
                 +{Number(profile.monthly_accrual).toFixed(2)} {t('daysPerMonth')}
               </p>
             )}
@@ -76,17 +76,17 @@ export default function EmployeeDashboard() {
 
         {/* Public holiday balance */}
         <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+          <CardHeader className="flex flex-row items-start justify-between gap-2 p-3 pb-1 sm:items-center sm:p-6 sm:pb-2">
+            <CardTitle className="text-xs font-medium leading-tight text-muted-foreground sm:text-sm">
               {t('publicHoliday')}
             </CardTitle>
-            <Landmark className="h-5 w-5 text-primary" />
+            <Landmark className="h-4 w-4 shrink-0 sm:h-5 sm:w-5 text-primary" />
           </CardHeader>
-          <CardContent>
-            <div className={`text-3xl font-bold ${holidayBalance < 0 ? 'text-destructive' : 'text-foreground'}`}>{holidayBalance.toFixed(2)}</div>
-            <p className="text-sm text-muted-foreground">{t('daysRemaining')}</p>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className={`text-2xl sm:text-3xl font-bold ${holidayBalance < 0 ? 'text-destructive' : 'text-foreground'}`}>{holidayBalance.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground sm:text-sm">{t('daysRemaining')}</p>
             {profile?.monthly_holiday_accrual && (
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground sm:mt-2">
                 +{Number(profile.monthly_holiday_accrual).toFixed(2)} {t('daysPerMonth')}
               </p>
             )}
@@ -95,14 +95,14 @@ export default function EmployeeDashboard() {
 
         {/* Start date */}
         <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+          <CardHeader className="flex flex-row items-start justify-between gap-2 p-3 pb-1 sm:items-center sm:p-6 sm:pb-2">
+            <CardTitle className="text-xs font-medium leading-tight text-muted-foreground sm:text-sm">
               {t('hireDate')}
             </CardTitle>
-            <Briefcase className="h-5 w-5 text-muted-foreground" />
+            <Briefcase className="h-4 w-4 shrink-0 sm:h-5 sm:w-5 text-muted-foreground" />
           </CardHeader>
-          <CardContent>
-            <div className="text-lg font-semibold text-foreground">
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-base font-semibold text-foreground sm:text-lg">
               {profile?.hire_date ? formatDate(profile.hire_date, language) : '—'}
             </div>
           </CardContent>
@@ -110,15 +110,15 @@ export default function EmployeeDashboard() {
 
         {/* Pending requests */}
         <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+          <CardHeader className="flex flex-row items-start justify-between gap-2 p-3 pb-1 sm:items-center sm:p-6 sm:pb-2">
+            <CardTitle className="text-xs font-medium leading-tight text-muted-foreground sm:text-sm">
               {t('pendingRequests')}
             </CardTitle>
-            <Clock className="h-5 w-5 text-warning" />
+            <Clock className="h-4 w-4 shrink-0 sm:h-5 sm:w-5 text-warning" />
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-foreground">{pendingCount}</div>
-            <p className="text-sm text-muted-foreground">{t('awaitingApproval')}</p>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-2xl font-bold text-foreground sm:text-3xl">{pendingCount}</div>
+            <p className="text-xs text-muted-foreground sm:text-sm">{t('awaitingApproval')}</p>
           </CardContent>
         </Card>
       </div>
@@ -126,13 +126,13 @@ export default function EmployeeDashboard() {
       {/* Upcoming leave */}
       {upcomingLeave && (
         <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+          <CardHeader className="flex flex-row items-start justify-between gap-2 p-3 pb-1 sm:items-center sm:p-6 sm:pb-2">
+            <CardTitle className="text-xs font-medium leading-tight text-muted-foreground sm:text-sm">
               {t('upcomingLeave')}
             </CardTitle>
             <CalendarDays className="h-5 w-5 text-primary" />
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
             <div className="text-lg font-semibold text-foreground">
               {formatDate(upcomingLeave.start_date, language)} → {formatDate(upcomingLeave.end_date, language)}
             </div>
@@ -152,7 +152,25 @@ export default function EmployeeDashboard() {
           {requests.length === 0 ? (
             <p className="text-muted-foreground py-8 text-center">{t('noRequests')}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <ul className="-mx-2 divide-y divide-border md:hidden">
+              {requests.slice(0, 5).map((r) => (
+                <li key={r.id} className="flex items-start justify-between gap-3 px-2 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">
+                      {formatDate(r.start_date, language)} → {formatDate(r.end_date, language)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {r.number_of_days} {t('days')} · {t(r.type === 'paid_leave' ? 'paidLeave' : r.type === 'public_holiday' ? 'publicHoliday' : r.type === 'sick_leave' ? 'sickLeave' : r.type === 'unpaid_leave' ? 'unpaidLeave' : 'other')}
+                    </p>
+                  </div>
+                  <Badge className="shrink-0" variant={r.status === 'approved' ? 'success' : r.status === 'rejected' ? 'destructive' : (r.status as string) === 'cancelled' ? 'secondary' : 'warning'}>
+                    {(r.status as string) === 'cancelled' ? (language === 'fr' ? 'Annulé' : 'Cancelled') : t(r.status)}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
@@ -184,6 +202,7 @@ export default function EmployeeDashboard() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </CardContent>
       </Card>

@@ -172,7 +172,7 @@ export default function Profile() {
       {/* Avatar & Personal Info */}
       <Card className="shadow-sm">
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <CardTitle>{language === 'fr' ? 'Informations personnelles' : 'Personal Information'}</CardTitle>
             {!editing && (
               <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
@@ -183,9 +183,9 @@ export default function Profile() {
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Avatar upload */}
-          <div className="flex items-center gap-4">
-            <div className="relative group">
-              <Avatar className="h-20 w-20">
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="relative group shrink-0">
+              <Avatar className="h-16 w-16 sm:h-20 sm:w-20">
                 <AvatarImage src={avatarUrl || undefined} />
                 <AvatarFallback className="text-lg">
                   {profile.first_name?.[0]}{profile.last_name?.[0]}
@@ -194,10 +194,15 @@ export default function Profile() {
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingAvatar}
+                aria-label={language === 'fr' ? 'Changer la photo' : 'Change photo'}
                 className="absolute inset-0 flex items-center justify-center rounded-full bg-foreground/50 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
               >
                 <Camera className="h-5 w-5 text-background" />
               </button>
+              {/* Touch screens have no hover: show a visible camera badge */}
+              <span className="pointer-events-none absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground sm:hidden">
+                <Camera className="h-3.5 w-3.5" />
+              </span>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -206,16 +211,16 @@ export default function Profile() {
                 onChange={handleAvatarUpload}
               />
             </div>
-            <div>
-              <p className="font-medium text-foreground">{profile.first_name} {profile.last_name}</p>
-              <p className="text-sm text-muted-foreground">{profile.email}</p>
+            <div className="min-w-0">
+              <p className="font-medium text-foreground break-words">{profile.first_name} {profile.last_name}</p>
+              <p className="text-sm text-muted-foreground break-all">{profile.email}</p>
               {uploadingAvatar && <p className="text-xs text-muted-foreground">{language === 'fr' ? 'Envoi...' : 'Uploading...'}</p>}
             </div>
           </div>
 
           {editing ? (
             <>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label>{t('firstName')}</Label>
                   <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} />
@@ -250,7 +255,7 @@ export default function Profile() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">{t('email')}</p>
-                <p className="font-medium text-foreground">{profile.email}</p>
+                <p className="font-medium text-foreground break-all">{profile.email}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">{t('hireDate')}</p>
@@ -267,7 +272,7 @@ export default function Profile() {
           <CardTitle>{t('leaveBalance')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-muted-foreground">{t('paidLeave')}</p>
               <p className={`text-3xl font-bold ${paidBalance < 0 ? 'text-destructive' : 'text-foreground'}`}>{paidBalance.toFixed(2)}</p>
@@ -301,7 +306,7 @@ export default function Profile() {
               <Label>{language === 'fr' ? 'Confirmer le mot de passe' : 'Confirm Password'}</Label>
               <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} />
             </div>
-            <Button type="submit" disabled={changingPassword}>
+            <Button type="submit" className="w-full sm:w-auto" disabled={changingPassword}>
               {changingPassword ? '...' : (language === 'fr' ? 'Mettre à jour' : 'Update Password')}
             </Button>
           </form>

@@ -72,13 +72,17 @@ export default function AppLayout({ children }: AppLayoutProps) {
         {/* Logo */}
         <div className="flex h-16 items-center justify-between px-6 border-b border-border">
           <img src={techflowLogo} alt="TechFlow" className="h-8 w-auto" />
-          <button className="lg:hidden" onClick={() => setSidebarOpen(false)}>
+          <button
+            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-md lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-label={language === 'fr' ? 'Fermer le menu' : 'Close menu'}
+          >
             <X className="h-5 w-5 text-muted-foreground" />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-1 p-4">
+        <nav className="flex-1 space-y-1 overflow-y-auto p-4">
           {links.map((link) => (
             <NavLink
               key={link.to}
@@ -86,7 +90,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                  'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors lg:py-2.5',
                   isActive
                     ? 'bg-sidebar-accent text-primary'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -104,7 +108,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
           {/* Language toggle */}
           <button
             onClick={() => setLanguage(language === 'en' ? 'fr' : 'en')}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
             <Globe className="h-5 w-5" />
             {language === 'en' ? 'Français' : 'English'}
@@ -138,11 +142,17 @@ export default function AppLayout({ children }: AppLayoutProps) {
       </aside>
 
       {/* Main content */}
-      <div className="flex flex-1 flex-col">
+      {/* min-w-0: lets wide children (tables) scroll inside instead of widening the page */}
+      <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile header */}
-        <header className="flex h-16 items-center justify-between border-b border-border bg-card px-4 lg:hidden">
-          <div className="flex items-center gap-4">
-            <button onClick={() => setSidebarOpen(true)}>
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card px-2 lg:hidden">
+          <div className="flex items-center gap-2">
+            <button
+              className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-muted"
+              onClick={() => setSidebarOpen(true)}
+              aria-label={language === 'fr' ? 'Ouvrir le menu' : 'Open menu'}
+              aria-expanded={sidebarOpen}
+            >
               <Menu className="h-6 w-6 text-foreground" />
             </button>
             <img src={techflowLogo} alt="TechFlow" className="h-7 w-auto" />
@@ -157,7 +167,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
           </div>
         )}
 
-        <main className="flex-1 overflow-auto p-4 md:p-8">
+        <main className="min-w-0 flex-1 p-4 md:p-8">
           <div className="mx-auto max-w-7xl animate-fade-in">{children}</div>
         </main>
       </div>

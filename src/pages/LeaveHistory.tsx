@@ -39,7 +39,7 @@ export default function LeaveHistory() {
     if (!cancelTarget) return;
     const { error } = await supabase
       .from('leave_requests')
-      .update({ status: 'cancelled' as any })
+      .update({ status: 'cancelled' })
       .eq('id', cancelTarget.id);
 
     if (error) {
@@ -80,7 +80,7 @@ export default function LeaveHistory() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 className="text-2xl font-bold text-foreground">
           {isAdmin ? t('leaveRequests') : t('myLeave')}
         </h1>
@@ -103,7 +103,50 @@ export default function LeaveHistory() {
           {filtered.length === 0 ? (
             <p className="text-muted-foreground py-12 text-center">{t('noRequests')}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            {/* Phones: one card per request instead of a 7-column table */}
+            <ul className="divide-y divide-border md:hidden">
+              {filtered.map((r) => (
+                <li key={r.id} className="space-y-1.5 px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      {isAdmin && (
+                        <p className="truncate font-medium text-foreground">
+                          {r.profiles?.first_name} {r.profiles?.last_name}
+                        </p>
+                      )}
+                      <p className={isAdmin ? 'text-sm text-foreground' : 'font-medium text-foreground'}>
+                        {formatDate(r.start_date, language)} → {formatDate(r.end_date, language)}
+                      </p>
+                    </div>
+                    <Badge className="shrink-0" variant={r.status === 'approved' ? 'success' : r.status === 'rejected' ? 'destructive' : (r.status as string) === 'cancelled' ? 'secondary' : 'warning'}>
+                      {(r.status as string) === 'cancelled' ? (language === 'fr' ? 'Annulé' : 'Cancelled') : t(r.status)}
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {r.number_of_days} {t('days')} · {t(r.type === 'paid_leave' ? 'paidLeave' : r.type === 'public_holiday' ? 'publicHoliday' : r.type === 'sick_leave' ? 'sickLeave' : r.type === 'unpaid_leave' ? 'unpaidLeave' : 'other')}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('requestDate')} : {formatDate(r.created_at, language)}
+                  </p>
+                  {r.admin_comment && (
+                    <p className="rounded-md bg-muted/60 px-2 py-1.5 text-xs text-muted-foreground break-words">{r.admin_comment}</p>
+                  )}
+                  {!isAdmin && r.status === 'pending' && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-1 h-10 w-full text-destructive hover:text-destructive"
+                      onClick={() => setCancelTarget(r)}
+                    >
+                      <XCircle className="h-4 w-4 mr-1" />
+                      {t('cancel')}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
@@ -122,7 +165,7 @@ export default function LeaveHistory() {
                     <tr key={r.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
                       {isAdmin && (
                         <td className="px-4 py-3 text-foreground font-medium">
-                          {(r as any).profiles?.first_name} {(r as any).profiles?.last_name}
+                          {r.profiles?.first_name} {r.profiles?.last_name}
                         </td>
                       )}
                       <td className="px-4 py-3 text-muted-foreground">{formatDate(r.created_at, language)}</td>
@@ -159,6 +202,7 @@ export default function LeaveHistory() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </CardContent>
       </Card>

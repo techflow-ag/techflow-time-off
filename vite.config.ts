@@ -11,6 +11,9 @@ export default defineConfig(({ mode, command }) => {
   const demo = command === "serve" && process.env.VITE_DEMO === "1";
 
   return {
+    // Sous-chemin facultatif (30/12/2026) : l'image Coolify est servie par TechFlow OS sous /leave/ (même origine que l'OS,
+    // la session n'est plus effacée par Safari dans l'iframe). Vercel garde la racine.
+    base: process.env.VITE_BASE || "/",
     server: {
       host: "::",
       port: 8080,

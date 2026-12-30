@@ -255,7 +255,7 @@ export default function TeamCalendarPage() {
         <CardHeader className="pb-3">
           <button
             type="button"
-            className="flex w-full items-center justify-between text-left md:pointer-events-none"
+            className="-my-3 flex w-full items-center justify-between py-3 text-left md:pointer-events-none md:my-0 md:py-0"
             onClick={() => setFilterOpen((o) => !o)}
             aria-expanded={filterOpen}
           >
@@ -305,11 +305,11 @@ export default function TeamCalendarPage() {
       <Card className="shadow-sm">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <Button variant="ghost" size="icon" onClick={() => setCurrentMonth(new Date(year, month - 1))}>
+            <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" aria-label={language === 'fr' ? 'Mois précédent' : 'Previous month'} onClick={() => setCurrentMonth(new Date(year, month - 1))}>
               <ChevronLeft className="h-5 w-5" />
             </Button>
             <CardTitle className="capitalize">{monthName}</CardTitle>
-            <Button variant="ghost" size="icon" onClick={() => setCurrentMonth(new Date(year, month + 1))}>
+            <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10" aria-label={language === 'fr' ? 'Mois suivant' : 'Next month'} onClick={() => setCurrentMonth(new Date(year, month + 1))}>
               <ChevronRight className="h-5 w-5" />
             </Button>
           </div>

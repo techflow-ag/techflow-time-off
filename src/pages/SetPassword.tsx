@@ -138,7 +138,7 @@ export default function SetPassword() {
                   minLength={6}
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button type="submit" className="h-11 w-full sm:h-10" disabled={loading}>
                 {loading ? '...' : (language === 'fr' ? 'Valider' : 'Set Password')}
               </Button>
             </form>

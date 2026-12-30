@@ -144,7 +144,7 @@ export default function AdminDashboard() {
     const { error } = await supabase
       .from('leave_requests')
       .update({
-        status: 'cancelled' as any,
+        status: 'cancelled',
         reviewed_by: user?.id,
         reviewed_at: new Date().toISOString(),
       })
@@ -163,10 +163,15 @@ export default function AdminDashboard() {
     setCancelTarget(null);
   };
 
+  const statusVariant = (status: string) =>
+    status === 'approved' ? 'success' : status === 'rejected' ? 'destructive' : status === 'cancelled' ? 'secondary' : 'warning';
+  const statusLabel = (status: string) =>
+    status === 'cancelled' ? (language === 'fr' ? 'Annulé' : 'Cancelled') : t(status as Parameters<typeof t>[0]);
+
   const filteredAll = statusFilter === 'all' ? allRequests : allRequests.filter((r) => r.status === statusFilter);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       <h1 className="text-2xl font-bold text-foreground">{t('dashboard')}</h1>
 
       {/* Cancel approved leave dialog */}
@@ -191,37 +196,23 @@ export default function AdminDashboard() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t('totalEmployees')}</CardTitle>
-            <Users className="h-5 w-5 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-foreground">{profiles.length}</div>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t('pendingRequests')}</CardTitle>
-            <Clock className="h-5 w-5 text-warning" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-foreground">{pendingRequests.length}</div>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t('onLeaveToday')}</CardTitle>
-            <CalendarDays className="h-5 w-5 text-success" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-foreground">{onLeaveToday}</div>
-          </CardContent>
-        </Card>
+      {/* Stats: two columns on phones (the third tile spans the row), three from sm up */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        {[
+          { label: t('totalEmployees'), value: profiles.length, Icon: Users, color: 'text-primary' },
+          { label: t('pendingRequests'), value: pendingRequests.length, Icon: Clock, color: 'text-warning' },
+          { label: t('onLeaveToday'), value: onLeaveToday, Icon: CalendarDays, color: 'text-success' },
+        ].map(({ label, value, Icon, color }, i) => (
+          <Card key={label} className={`min-w-0 shadow-sm ${i === 2 ? 'col-span-2 sm:col-span-1' : ''}`}>
+            <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 pb-1 sm:items-center sm:gap-0 sm:space-y-1.5 sm:p-6 sm:pb-2">
+              <CardTitle className="text-sm font-medium leading-tight text-muted-foreground">{label}</CardTitle>
+              <Icon className={`h-5 w-5 shrink-0 ${color}`} />
+            </CardHeader>
+            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+              <div className="text-3xl font-bold text-foreground">{value}</div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {/* Pending requests */}
@@ -230,28 +221,28 @@ export default function AdminDashboard() {
           <CardHeader>
             <CardTitle>{t('pendingRequests')}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
             {pendingRequests.map((r) => {
               const balance = getEmployeeBalance(r.employee_id, r.type);
               const balanceAfter = balance !== null ? balance - Number(r.number_of_days) : null;
               return (
-                <div key={r.id} className="rounded-lg border border-border p-4 space-y-3">
+                <div key={r.id} className="rounded-lg border border-border p-3 space-y-3 sm:p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
+                    <div className="flex min-w-0 items-start gap-3 sm:items-center">
+                      <Avatar className="h-8 w-8 shrink-0">
                         <AvatarImage src={getAvatarUrl(r.profiles?.avatar_url)} />
                         <AvatarFallback className="text-xs">
                           {r.profiles?.first_name?.[0]}{r.profiles?.last_name?.[0]}
                         </AvatarFallback>
                       </Avatar>
-                      <div>
-                        <p className="font-medium text-foreground">
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground break-words">
                           {r.profiles?.first_name} {r.profiles?.last_name}
                         </p>
                         <p className="text-sm text-muted-foreground">
                           {formatDate(r.start_date, language)} → {formatDate(r.end_date, language)} · {r.number_of_days} {t('days')}
                         </p>
-                        <div className="flex items-center gap-2 mt-1">
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
                           <Badge variant="warning">
                             {leaveTypeLabel(r.type, t)}
                           </Badge>
@@ -266,10 +257,11 @@ export default function AdminDashboard() {
                         )}
                       </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex w-full gap-2 sm:w-auto">
                       <Button
                         variant="success"
                         size="sm"
+                        className="h-11 flex-1 sm:h-9 sm:flex-none"
                         disabled={processing === r.id}
                         onClick={() => handleDecision(r.id, 'approved')}
                       >
@@ -278,6 +270,7 @@ export default function AdminDashboard() {
                       <Button
                         variant="destructive"
                         size="sm"
+                        className="h-11 flex-1 sm:h-9 sm:flex-none"
                         disabled={processing === r.id}
                         onClick={() => handleDecision(r.id, 'rejected')}
                       >
@@ -289,7 +282,6 @@ export default function AdminDashboard() {
                     placeholder={t('commentPlaceholder')}
                     value={comments[r.id] || ''}
                     onChange={(e) => setComments((prev) => ({ ...prev, [r.id]: e.target.value }))}
-                    className="text-sm"
                     rows={2}
                   />
                 </div>
@@ -302,7 +294,7 @@ export default function AdminDashboard() {
       {/* All requests (merged Leave Requests tab) */}
       <Card className="shadow-sm">
         <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <CardTitle>{t('leaveHistory')}</CardTitle>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-40">
@@ -322,7 +314,57 @@ export default function AdminDashboard() {
           {filteredAll.length === 0 ? (
             <p className="text-muted-foreground py-12 text-center">{t('noRequests')}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            {/* Phones: one card per request instead of an 8-column table */}
+            <ul className="divide-y divide-border border-t border-border md:hidden">
+              {filteredAll.map((r) => (
+                <li key={r.id} className="space-y-2 px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Avatar className="h-7 w-7 shrink-0">
+                        <AvatarImage src={getAvatarUrl(r.profiles?.avatar_url)} />
+                        <AvatarFallback className="text-[10px]">
+                          {r.profiles?.first_name?.[0]}{r.profiles?.last_name?.[0]}
+                        </AvatarFallback>
+                      </Avatar>
+                      <p className="min-w-0 break-words font-medium leading-snug text-foreground">
+                        {r.profiles?.first_name} {r.profiles?.last_name}
+                      </p>
+                    </div>
+                    <Badge className="shrink-0" variant={statusVariant(r.status)}>
+                      {statusLabel(r.status)}
+                    </Badge>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {formatDate(r.start_date, language)} → {formatDate(r.end_date, language)}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {r.number_of_days} {t('days')} · {leaveTypeLabel(r.type, t)}
+                    </p>
+                  </div>
+                  {r.admin_comment && (
+                    <p className="rounded-md bg-muted/60 px-2 py-1.5 text-xs text-muted-foreground break-words">{r.admin_comment}</p>
+                  )}
+                  <div className={`flex items-center justify-between gap-3 ${r.status === 'approved' ? 'min-h-11' : ''}`}>
+                    <p className="text-xs text-muted-foreground">
+                      {t('requestDate')} : {formatDate(r.created_at, language)}
+                    </p>
+                    {r.status === 'approved' && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-11 shrink-0 px-4 text-muted-foreground border-muted-foreground/30 hover:bg-muted"
+                        onClick={() => setCancelTarget(r)}
+                      >
+                        {t('cancel')}
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
@@ -382,6 +424,7 @@ export default function AdminDashboard() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </CardContent>
       </Card>

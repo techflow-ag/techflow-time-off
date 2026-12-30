@@ -266,7 +266,7 @@ export default function EmployeeManagement() {
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button>
+            <Button className="h-11 w-full sm:h-10 sm:w-auto">
               <UserPlus className="mr-2 h-4 w-4" />
               {t('addEmployee')}
             </Button>
@@ -276,12 +276,12 @@ export default function EmployeeManagement() {
               <DialogTitle>{t('addEmployee')}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleInvite} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="min-w-0 space-y-2">
                   <Label>{t('firstName')}</Label>
                   <Input value={form.firstName} onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))} required />
                 </div>
-                <div className="space-y-2">
+                <div className="min-w-0 space-y-2">
                   <Label>{t('lastName')}</Label>
                   <Input value={form.lastName} onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))} required />
                 </div>
@@ -294,7 +294,7 @@ export default function EmployeeManagement() {
                 <Label>{t('hireDate')}</Label>
                 <Input type="date" value={form.hireDate} onChange={(e) => setForm((f) => ({ ...f, hireDate: e.target.value }))} />
               </div>
-              <Button type="submit" className="w-full" disabled={inviting}>
+              <Button type="submit" className="h-11 w-full sm:h-10" disabled={inviting}>
                 {inviting ? '...' : t('sendInvite')}
               </Button>
             </form>
@@ -313,31 +313,49 @@ export default function EmployeeManagement() {
               <Label>{t('email')}</Label>
               <Input type="email" value={editForm.email} onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))} required />
             </div>
-            <div className="space-y-2">
+            {/* Phones: the two dates side by side; desktop keeps one field per row */}
+            <div className="grid grid-cols-2 gap-3 sm:block sm:space-y-4">
+            <div className="min-w-0 space-y-2">
               <Label>{t('hireDate')}</Label>
               <Input type="date" value={editForm.hireDate} onChange={(e) => setEditForm((f) => ({ ...f, hireDate: e.target.value }))} />
             </div>
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <Label>{language === 'fr' ? 'Date de départ' : 'Departure Date'}</Label>
               <Input type="date" value={editForm.departureDate} min={editForm.hireDate || undefined} onChange={(e) => setEditForm((f) => ({ ...f, departureDate: e.target.value }))} />
-              <p className="text-xs text-muted-foreground">
+              <p className="hidden text-xs text-muted-foreground sm:block">
                 {language === 'fr'
                   ? 'Fige les compteurs de congés à cette date. Obligatoire avant désactivation.'
                   : 'Freezes leave counters at this date. Required before deactivation.'}
               </p>
             </div>
-            <div className="space-y-2">
-              <Label>{t('paidLeave')} — {t('monthlyAccrual')} ({t('daysPerMonth')})</Label>
-              <Input type="number" step="0.01" min="0" value={editForm.monthlyAccrual} onChange={(e) => setEditForm((f) => ({ ...f, monthlyAccrual: e.target.value }))} />
+            <p className="col-span-2 -mt-1 text-xs text-muted-foreground sm:hidden">
+              {language === 'fr'
+                ? 'La date de départ fige les compteurs de congés. Obligatoire avant désactivation.'
+                : 'The departure date freezes leave counters. Required before deactivation.'}
+            </p>
             </div>
-            <div className="space-y-2">
-              <Label>{t('publicHoliday')} — {t('monthlyAccrual')} ({t('daysPerMonth')})</Label>
-              <Input type="number" step="0.01" min="0" value={editForm.monthlyHolidayAccrual} onChange={(e) => setEditForm((f) => ({ ...f, monthlyHolidayAccrual: e.target.value }))} />
+            {/* Phones: the two monthly accruals side by side under one heading */}
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:block sm:space-y-4">
+            <p className="col-span-2 text-sm font-medium sm:hidden">{t('monthlyAccrual')} ({t('daysPerMonth')})</p>
+            <div className="min-w-0 space-y-2">
+              <Label>
+                <span className="sm:hidden">{t('paidLeave')}</span>
+                <span className="hidden sm:inline">{t('paidLeave')} — {t('monthlyAccrual')} ({t('daysPerMonth')})</span>
+              </Label>
+              <Input type="number" inputMode="decimal" step="0.01" min="0" value={editForm.monthlyAccrual} onChange={(e) => setEditForm((f) => ({ ...f, monthlyAccrual: e.target.value }))} />
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label>
+                <span className="sm:hidden">{t('publicHoliday')}</span>
+                <span className="hidden sm:inline">{t('publicHoliday')} — {t('monthlyAccrual')} ({t('daysPerMonth')})</span>
+              </Label>
+              <Input type="number" inputMode="decimal" step="0.01" min="0" value={editForm.monthlyHolidayAccrual} onChange={(e) => setEditForm((f) => ({ ...f, monthlyHolidayAccrual: e.target.value }))} />
+            </div>
             </div>
             <Button
               type="button"
               variant="outline"
-              className="w-full text-muted-foreground"
+              className="h-11 w-full text-muted-foreground sm:h-10"
               onClick={handleResetPassword}
               disabled={resettingPassword}
             >
@@ -345,8 +363,8 @@ export default function EmployeeManagement() {
               {resettingPassword ? '...' : (language === 'fr' ? 'Réinitialiser le mot de passe' : 'Reset Password')}
             </Button>
             <div className="flex gap-2">
-              <Button type="button" variant="outline" className="flex-1" onClick={() => setEditDialogOpen(false)}>{t('cancel')}</Button>
-              <Button type="submit" className="flex-1" disabled={saving}>{saving ? '...' : t('save')}</Button>
+              <Button type="button" variant="outline" className="h-11 flex-1 sm:h-10" onClick={() => setEditDialogOpen(false)}>{t('cancel')}</Button>
+              <Button type="submit" className="h-11 flex-1 sm:h-10" disabled={saving}>{saving ? '...' : t('save')}</Button>
             </div>
           </form>
         </DialogContent>
@@ -364,11 +382,13 @@ export default function EmployeeManagement() {
               : 'Here is the temporary password. Send it to the employee and ask them to change it after first login.'}
           </p>
           <div className="flex items-center gap-2 mt-2">
-            <code className="flex-1 rounded bg-muted px-3 py-2 font-mono text-sm select-all">{tempPassword}</code>
+            <code className="min-w-0 flex-1 break-all rounded bg-muted px-3 py-2 font-mono text-sm select-all">{tempPassword}</code>
             <Button
               type="button"
               size="sm"
               variant="outline"
+              className="h-11 w-11 shrink-0 p-0 sm:h-9 sm:w-auto sm:px-3"
+              aria-label={language === 'fr' ? 'Copier' : 'Copy'}
               onClick={() => {
                 if (tempPassword) {
                   navigator.clipboard.writeText(tempPassword);
@@ -407,8 +427,8 @@ export default function EmployeeManagement() {
               />
             </div>
             <div className="flex gap-2">
-              <Button type="button" variant="outline" className="flex-1" onClick={() => setDeactivateTarget(null)}>{t('cancel')}</Button>
-              <Button type="submit" variant="destructive" className="flex-1" disabled={deactivating || !deactivateDate}>
+              <Button type="button" variant="outline" className="h-11 flex-1 sm:h-10" onClick={() => setDeactivateTarget(null)}>{t('cancel')}</Button>
+              <Button type="submit" variant="destructive" className="h-11 flex-1 sm:h-10" disabled={deactivating || !deactivateDate}>
                 {deactivating ? '...' : (language === 'fr' ? 'Désactiver' : 'Deactivate')}
               </Button>
             </div>
@@ -436,7 +456,84 @@ export default function EmployeeManagement() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Card className="shadow-sm">
+      {/* Phones: one card per employee instead of an 8-column table */}
+      <div className="space-y-3 md:hidden">
+        {profiles.map((p) => {
+          const paidTaken = approvedPaidMap[p.id] || 0;
+          const holidayTaken = approvedHolidayMap[p.id] || 0;
+          const paidBalance = computeLeaveBalance(p, paidTaken);
+          const holidayBal = computeHolidayBalance(p, holidayTaken);
+          const paidAccrued = computeAccruedPaid(p);
+          const holidayAccrued = computeAccruedHoliday(p);
+          const totalTaken = totalLeaveTaken[p.id] || 0;
+          return (
+            <Card key={p.id} className={`shadow-sm ${p.is_active ? '' : 'opacity-80'}`}>
+              <CardContent className="space-y-3 p-4">
+                <button type="button" className="flex min-h-11 w-full min-w-0 items-center gap-3 text-left" onClick={() => openDetail(p)}>
+                  <Avatar className="h-9 w-9 shrink-0">
+                    <AvatarImage src={p.avatar_url || undefined} />
+                    <AvatarFallback className="text-xs">
+                      {p.first_name?.[0]}{p.last_name?.[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-foreground break-words">{p.first_name} {p.last_name}</p>
+                    <p className="break-all text-xs text-muted-foreground">{p.email}</p>
+                  </div>
+                  <Badge className="shrink-0" variant={p.is_active ? 'success' : 'secondary'}>
+                    {p.is_active ? t('active') : t('inactive')}
+                  </Badge>
+                </button>
+                <div className="grid grid-cols-3 gap-2 rounded-md bg-muted/50 p-2 text-center">
+                  <div className="min-w-0">
+                    <p className="text-[11px] leading-tight text-muted-foreground">{t('paidLeave')}</p>
+                    <p className={`font-semibold ${paidBalance < 0 ? 'text-destructive' : 'text-foreground'}`}>{paidBalance.toFixed(2)}</p>
+                    <p className="text-[11px] text-muted-foreground">{paidTaken.toFixed(1)} / {paidAccrued.toFixed(1)}</p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] leading-tight text-muted-foreground">{t('publicHoliday')}</p>
+                    <p className={`font-semibold ${holidayBal < 0 ? 'text-destructive' : 'text-foreground'}`}>{holidayBal.toFixed(2)}</p>
+                    <p className="text-[11px] text-muted-foreground">{holidayTaken.toFixed(1)} / {holidayAccrued.toFixed(1)}</p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] leading-tight text-muted-foreground">{language === 'fr' ? 'Total pris' : 'Total taken'}</p>
+                    <p className="font-semibold text-foreground">{totalTaken.toFixed(1)}</p>
+                    <p className="text-[11px] text-muted-foreground">/ {(paidAccrued + holidayAccrued).toFixed(1)}</p>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {t('hireDate')} : {p.hire_date ? formatDate(p.hire_date, language) : '—'}
+                  {p.departure_date && (
+                    <span className="text-destructive/80"> → {formatDate(p.departure_date, language)}</span>
+                  )}
+                </p>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" className="h-11 flex-1" onClick={() => openEdit(p)}>
+                    <Pencil className="mr-1.5 h-4 w-4" />
+                    {language === 'fr' ? 'Modifier' : 'Edit'}
+                  </Button>
+                  <Button variant="outline" size="sm" className="h-11 flex-1" onClick={() => toggleActive(p)}>
+                    {p.is_active ? t('deactivate') : t('activate')}
+                  </Button>
+                  {!p.is_active && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-11 w-11 shrink-0 p-0 text-destructive hover:text-destructive"
+                      onClick={() => setDeleteTarget(p)}
+                      aria-label={language === 'fr' ? 'Supprimer' : 'Delete'}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      <Card className="hidden shadow-sm md:block">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -536,7 +633,7 @@ export default function EmployeeManagement() {
 
       {/* Employee Leave Detail Dialog */}
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl sm:max-h-[80vh]">
           <DialogHeader>
             <DialogTitle>
               {detailProfile ? `${detailProfile.first_name} ${detailProfile.last_name}` : ''} — {language === 'fr' ? 'Congés approuvés' : 'Approved Leaves'}
@@ -559,7 +656,7 @@ export default function EmployeeManagement() {
                   {detailLeaves.map((l) => (
                     <TableRow key={l.id}>
                       <TableCell>
-                        <Badge variant="outline">{t(l.type as any)}</Badge>
+                        <Badge variant="outline">{t(l.type === 'paid_leave' ? 'paidLeave' : l.type === 'public_holiday' ? 'publicHoliday' : l.type === 'sick_leave' ? 'sickLeave' : l.type === 'unpaid_leave' ? 'unpaidLeave' : 'other')}</Badge>
                       </TableCell>
                       <TableCell>{formatDate(l.start_date, language)}</TableCell>
                       <TableCell>{formatDate(l.end_date, language)}</TableCell>

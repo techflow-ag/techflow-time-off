@@ -33,7 +33,10 @@ function AppRoutes() {
     );
   }
 
-  if (loading) {
+  // Wait for the role too: otherwise a deep link to an admin page (/employees,
+  // /team-calendar, e.g. from TechFlow OS) is redirected to /dashboard before
+  // the role has loaded.
+  if (loading || (user && !role)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center space-y-2">

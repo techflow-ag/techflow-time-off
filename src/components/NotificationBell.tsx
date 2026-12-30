@@ -76,7 +76,7 @@ export default function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative h-10 w-10">
+        <Button variant="ghost" size="icon" className="relative h-11 w-11 lg:h-10 lg:w-10" aria-label="Notifications">
           <Bell className="h-7 w-7 text-foreground" />
           {unreadCount > 0 && (
             <span className="absolute -top-0.5 -right-0.5 flex h-5.5 w-5.5 min-w-[1.375rem] items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white shadow-md ring-2 ring-background">
@@ -85,7 +85,7 @@ export default function NotificationBell() {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" align="end">
+      <PopoverContent className="w-[min(20rem,calc(100vw-1rem))] p-0" align="end" collisionPadding={8}>
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <h4 className="text-sm font-semibold text-foreground">
             {language === 'fr' ? 'Notifications' : 'Notifications'}
@@ -93,13 +93,13 @@ export default function NotificationBell() {
           {unreadCount > 0 && (
             <button
               onClick={markAllRead}
-              className="text-xs text-primary hover:underline"
+              className="-my-3 min-h-11 py-3 pl-2 text-xs text-primary hover:underline lg:-my-2 lg:py-2 lg:pl-0"
             >
               {language === 'fr' ? 'Tout marquer comme lu' : 'Mark all read'}
             </button>
           )}
         </div>
-        <ScrollArea className="max-h-80">
+        <ScrollArea className="max-h-[min(20rem,60dvh)]">
           {notifications.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
               {language === 'fr' ? 'Aucune notification' : 'No notifications'}

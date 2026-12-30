@@ -152,21 +152,21 @@ export default function NewRequest() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Date pickers */}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
+            {/* Date pickers: side by side, phones included */}
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div className="min-w-0 space-y-2">
                 <Label>{t('startDate')}</Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
-                      className={cn('w-full justify-start text-left font-normal', !startDate && 'text-muted-foreground')}
+                      className={cn('h-11 w-full justify-start px-3 text-left font-normal sm:h-10 sm:px-4', !startDate && 'text-muted-foreground')}
                     >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
                       {startDate ? formatDate(startDate, language) : t('pickDate')}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
+                  <PopoverContent className="w-auto max-w-[calc(100vw-1rem)] p-0" align="start" collisionPadding={8}>
                     <Calendar
                       mode="single"
                       selected={startDate}
@@ -182,19 +182,19 @@ export default function NewRequest() {
                 </Popover>
               </div>
 
-              <div className="space-y-2">
+              <div className="min-w-0 space-y-2">
                 <Label>{t('endDate')}</Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
-                      className={cn('w-full justify-start text-left font-normal', !endDate && 'text-muted-foreground')}
+                      className={cn('h-11 w-full justify-start px-3 text-left font-normal sm:h-10 sm:px-4', !endDate && 'text-muted-foreground')}
                     >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
                       {endDate ? formatDate(endDate, language) : t('pickDate')}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
+                  <PopoverContent className="w-auto max-w-[calc(100vw-1rem)] p-0" align="start" collisionPadding={8}>
                     <Calendar
                       mode="single"
                       selected={endDate}
@@ -221,8 +221,8 @@ export default function NewRequest() {
             {/* Half-day toggle (only for single day) */}
             {isSingleDay && (
               <div className="rounded-lg border border-border p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="half-day-toggle" className="cursor-pointer">
+                <div className="flex min-h-11 items-center justify-between sm:min-h-0">
+                  <Label htmlFor="half-day-toggle" className="flex flex-1 cursor-pointer items-center self-stretch">
                     {t('halfDay')}
                   </Label>
                   <Switch
@@ -235,16 +235,16 @@ export default function NewRequest() {
                   <RadioGroup
                     value={halfDayPeriod}
                     onValueChange={(v) => setHalfDayPeriod(v as 'morning' | 'afternoon')}
-                    className="flex gap-4"
+                    className="grid grid-cols-2 gap-2 sm:flex sm:gap-4"
                   >
-                    <div className="flex items-center space-x-2">
+                    <Label htmlFor="morning" className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border px-3 sm:min-h-0 sm:border-0 sm:px-0">
                       <RadioGroupItem value="morning" id="morning" />
-                      <Label htmlFor="morning" className="cursor-pointer">{t('halfDayMorning')}</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
+                      {t('halfDayMorning')}
+                    </Label>
+                    <Label htmlFor="afternoon" className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border px-3 sm:min-h-0 sm:border-0 sm:px-0">
                       <RadioGroupItem value="afternoon" id="afternoon" />
-                      <Label htmlFor="afternoon" className="cursor-pointer">{t('halfDayAfternoon')}</Label>
-                    </div>
+                      {t('halfDayAfternoon')}
+                    </Label>
                   </RadioGroup>
                 )}
               </div>
@@ -292,7 +292,7 @@ export default function NewRequest() {
               />
             </div>
 
-            <Button type="submit" className="w-full" disabled={loading || !startDate || !endDate || effectiveDays <= 0}>
+            <Button type="submit" className="h-11 w-full sm:h-10" disabled={loading || !startDate || !endDate || effectiveDays <= 0}>
               {loading ? '...' : t('submitRequest')}
             </Button>
           </form>

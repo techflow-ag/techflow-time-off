@@ -56,6 +56,16 @@
     @apply border-border;
   }
 
+  /* Filet de sécurité mobile : aucun défilement horizontal de la page.
+     `clip` (et non `hidden`) ne crée pas de conteneur de défilement :
+     l'en-tête collant (sticky) continue de fonctionner. */
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;

@@ -51,7 +51,7 @@ export default function Login() {
     setLoading(true);
 
     const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.trim(), {
-      redirectTo: window.location.origin,
+      redirectTo: window.location.origin + import.meta.env.BASE_URL,
     });
 
     if (error) {
